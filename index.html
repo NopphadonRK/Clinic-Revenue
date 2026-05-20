@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>สรุปรายรับคลินิกเสริมความงาม</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">+</div>
+          <div>
+            <h1>Clinic Revenue</h1>
+            <p>สรุปยอดรายรับรายวัน</p>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="หน้าหลัก">
+          <button class="nav-tab active" type="button" data-view="summary">สรุปรายวัน</button>
+          <button class="nav-tab" type="button" data-view="orders">รายการ Order</button>
+          <button class="nav-tab" type="button" data-view="entry">บันทึก Order</button>
+        </nav>
+
+        <div class="side-panel">
+          <span class="side-label">วันนี้</span>
+          <strong id="todayTotal">0 บาท</strong>
+          <small>ราคารวมมัดจำของวันที่เลือก</small>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <section class="toolbar">
+          <div>
+            <p class="eyebrow">ระบบบันทึกรายรับ</p>
+            <h2 id="viewTitle">สรุปรายวัน</h2>
+          </div>
+          <div class="toolbar-actions">
+            <label class="date-filter">
+              วันที่
+              <input id="activeDate" type="date" />
+            </label>
+            <button class="ghost-button" id="exportBtn" type="button">Export บิลเงินสด</button>
+            <button class="primary-button" id="newOrderBtn" type="button">+ Order ใหม่</button>
+          </div>
+        </section>
+
+        <section id="summaryView" class="view active">
+          <div class="metric-grid">
+            <article class="metric">
+              <span>ยอดหลังทำเสร็จ</span>
+              <strong id="postPaidTotal">0 บาท</strong>
+              <small>รวมเฉพาะยอดที่จ่ายหลังทำเสร็จ</small>
+            </article>
+            <article class="metric">
+              <span>มัดจำ</span>
+              <strong id="depositTotal">0 บาท</strong>
+              <small>รวมมัดจำของ order ในวันนั้น</small>
+            </article>
+            <article class="metric highlight">
+              <span>ราคารวมมัดจำ</span>
+              <strong id="grandTotal">0 บาท</strong>
+              <small>ยอดหลังทำเสร็จ + มัดจำ</small>
+            </article>
+            <article class="metric">
+              <span>จำนวน Order</span>
+              <strong id="orderCount">0</strong>
+              <small id="customerCount">0 ลูกค้า</small>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h3>แยกประเภทการจ่ายหลังทำเสร็จ</h3>
+              </div>
+              <div class="payment-list" id="paymentBreakdown"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Order ของวันที่เลือก</h3>
+                <span id="selectedDateLabel"></span>
+              </div>
+              <div class="compact-order-list" id="dailyOrders"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="ordersView" class="view">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>รายการ Order ทั้งหมด</h3>
+              <button class="ghost-button" id="seedBtn" type="button">เติมข้อมูลตัวอย่าง</button>
+            </div>
+            <div class="order-list" id="orderList"></div>
+          </div>
+        </section>
+
+        <section id="entryView" class="view">
+          <form class="entry-form" id="orderForm">
+            <input id="editingId" type="hidden" />
+
+            <div class="form-grid">
+              <label>
+                วันที่ Order
+                <input id="orderDate" type="date" required />
+              </label>
+              <label>
+                รหัส / หมายเหตุ Order
+                <input id="orderNote" type="text" placeholder="เช่น OR-001 หรือ note สั้นๆ" />
+              </label>
+              <label>
+                ราคามัดจำ
+                <input id="deposit" type="number" min="0" step="1" value="0" />
+              </label>
+              <label>
+                ราคาที่จ่ายหลังทำเสร็จ
+                <input id="postPaid" type="number" min="0" step="1" value="0" />
+              </label>
+              <label>
+                ประเภทการจ่ายหลังทำเสร็จ
+                <select id="paymentMethod">
+                  <option value="transfer">โอน</option>
+                  <option value="cash">เงินสด</option>
+                  <option value="card">รูดบัตร</option>
+                </select>
+              </label>
+            </div>
+
+            <section class="panel form-panel">
+              <div class="panel-header">
+                <h3>ลูกค้าใน Order นี้</h3>
+                <button class="ghost-button" id="addCustomerBtn" type="button">+ เพิ่มลูกค้า</button>
+              </div>
+              <div class="customer-editor" id="customerEditor"></div>
+            </section>
+
+            <div class="form-summary">
+              <div>
+                <span>ราคาจริงรวมของรายการ</span>
+                <strong id="realPriceSum">0 บาท</strong>
+              </div>
+              <div>
+                <span>ราคาที่คิดกับลูกค้า</span>
+                <strong id="chargedPriceSum">0 บาท</strong>
+              </div>
+              <div>
+                <span>ราคารวมมัดจำ</span>
+                <strong id="formGrandTotal">0 บาท</strong>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="ghost-button danger" id="clearFormBtn" type="button">ล้างฟอร์ม</button>
+              <button class="primary-button" type="submit">บันทึก Order</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <template id="customerTemplate">
+      <article class="customer-card">
+        <div class="customer-head">
+          <label>
+            ชื่อลูกค้า
+            <input class="customer-name" type="text" placeholder="ชื่อลูกค้า" required />
+          </label>
+          <button class="icon-button remove-customer" type="button" aria-label="ลบลูกค้า">×</button>
+        </div>
+        <div class="service-list"></div>
+        <button class="mini-button add-service" type="button">+ เพิ่มรายการ</button>
+      </article>
+    </template>
+
+    <template id="serviceTemplate">
+      <div class="service-row">
+        <label>
+          รายการที่ทำ
+          <input class="service-name" type="text" placeholder="เช่น Botox, Laser" required />
+        </label>
+        <label>
+          ราคาจริง
+          <input class="service-real" type="number" min="0" step="1" value="0" />
+        </label>
+        <label>
+          ราคาที่คิด
+          <input class="service-charged" type="number" min="0" step="1" value="0" />
+        </label>
+        <label>
+          สถานะราคา
+          <select class="service-price-type">
+            <option value="normal">ปกติ</option>
+            <option value="special">ราคาพิเศษ</option>
+            <option value="free">ฟรี</option>
+          </select>
+        </label>
+        <button class="icon-button remove-service" type="button" aria-label="ลบรายการ">×</button>
+      </div>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
